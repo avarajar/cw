@@ -10,16 +10,16 @@ setup() {
     ln -s "$(command -v bash)" "$FAKEBIN/bash"
 }
 
-@test "cw orky runs the orky package through npx when nothing is installed" {
+@test "cw orky runs the orky-cw package through npx when nothing is installed" {
     run env PATH="$FAKEBIN:/usr/bin:/bin" "$CW_BIN" orky 4000
     [ "$status" -eq 0 ]
-    [[ "$output" == *"npx orky --port 4000"* ]]
+    [[ "$output" == *"npx orky-cw --port 4000"* ]]
 }
 
 @test "cw forge still launches it, under the new name" {
     run env PATH="$FAKEBIN:/usr/bin:/bin" "$CW_BIN" forge 4000
     [ "$status" -eq 0 ]
-    [[ "$output" == *"npx orky --port 4000"* ]]
+    [[ "$output" == *"npx orky-cw --port 4000"* ]]
 }
 
 @test "cw orky prefers a global orky install" {

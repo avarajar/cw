@@ -4173,10 +4173,10 @@ cmd_orky() {
     elif command -v forge &>/dev/null; then
         forge console --port "$port"
     elif command -v npx &>/dev/null; then
-        npx orky --port "$port"
+        npx orky-cw --port "$port"
     else
         _err "Node.js / npx not found. Install Node.js >= 20 first."
-        _err "Then: npm i -g orky"
+        _err "Then: npm i -g orky-cw"
         return 1
     fi
 }

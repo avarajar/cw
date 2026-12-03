@@ -314,11 +314,11 @@ Forge launches Claude Code sessions; choosing a harness from Forge is planned.
 
 **Install:**
 ```bash
-npm i -g orky                   # install once, CW included
+npm i -g orky-cw                # install once, CW included
 cw orky                         # launch any time
 ```
 
-Or without installing: `npx orky`. `cw forge` and the old `forge-cw` package keep working. The package carries CW and installs it into `~/.cw` if you do not have it yet.
+Or without installing: `npx orky-cw`. `cw forge` and the old `forge-cw` package keep working. The package carries CW and installs it into `~/.cw` if you do not have it yet.
 
 See the [Orky repo](https://github.com/avarajar/forge) for full docs and screenshots.
 
