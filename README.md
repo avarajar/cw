@@ -295,13 +295,13 @@ A real-time dashboard of Claude Code sessions, tool use and agent activity acros
 
 ## Forge — Visual Dashboard
 
-[Orky](https://github.com/avarajar/forge) (formerly Forge) is the full web dashboard for CW. Instead of `cw spaces` and `cw dashboard` in the terminal, you get a visual UI with multi-tab terminals, filters, project info and one-click actions.
+[Orky](https://github.com/avarajar/orky) (formerly Forge) is the full web dashboard for CW. Instead of `cw spaces` and `cw dashboard` in the terminal, you get a visual UI with multi-tab terminals, filters, project info and one-click actions.
 
 ```bash
 cw orky               # launch the Orky dashboard in a browser
 ```
 
-![Orky Task List](https://raw.githubusercontent.com/avarajar/forge/main/docs/screenshots/task-list.png)
+![Orky Task List](https://raw.githubusercontent.com/avarajar/orky/main/docs/screenshots/task-list.png)
 
 **Features:**
 - Task list with filters by account, project and type (dev/review/design/plan)
@@ -320,7 +320,7 @@ cw orky                         # launch any time
 
 Or without installing: `npx orky-cw`. `cw forge` and the old `forge-cw` package keep working. The package carries CW and installs it into `~/.cw` if you do not have it yet.
 
-See the [Orky repo](https://github.com/avarajar/forge) for full docs and screenshots.
+See the [Orky repo](https://github.com/avarajar/orky) for full docs and screenshots.
 
 ## How It Works
 

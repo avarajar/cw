@@ -2,7 +2,7 @@ name: Notify Forge
 
 # Tells Forge a new CW main exists, so its Bump CW workflow pins, merges and releases it now
 # instead of at the daily run. FORGE_DISPATCH_TOKEN: a fine-grained token with
-# Contents read and write on avarajar/forge.
+# Contents read and write on avarajar/orky.
 
 on:
   push:
@@ -24,4 +24,4 @@ jobs:
             echo "::warning::FORGE_DISPATCH_TOKEN is not set; Forge picks up this CW at its daily run"
             exit 0
           fi
-          gh api repos/avarajar/forge/dispatches -f event_type=cw-updated
+          gh api repos/avarajar/orky/dispatches -f event_type=cw-updated
