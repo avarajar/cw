@@ -4163,18 +4163,20 @@ _arcade_setup_hooks() {
     _log "Run ${C}cw arcade${NC} to see live activity."
 }
 
-cmd_forge() {
+cmd_orky() {
     local port="${1:-3000}"
-    _log "Launching ${C}Forge${NC} visual dashboard on port ${Y}$port${NC}..."
+    _log "Launching ${C}Orky${NC} visual dashboard on port ${Y}$port${NC}..."
 
-    # Try global install first, then npx
-    if command -v forge &>/dev/null; then
+    # Try a global install first (orky, or forge from before the rename), then npx
+    if command -v orky &>/dev/null; then
+        orky --port "$port"
+    elif command -v forge &>/dev/null; then
         forge console --port "$port"
     elif command -v npx &>/dev/null; then
-        npx forge-cw --port "$port"
+        npx orky-cw --port "$port"
     else
         _err "Node.js / npx not found. Install Node.js >= 20 first."
-        _err "Then: npm i -g forge-cw"
+        _err "Then: npm i -g orky-cw"
         return 1
     fi
 }
@@ -6114,7 +6116,7 @@ ${BOLD}SETUP${NC}
 
 ${BOLD}INFO${NC}
   dashboard                           Full workspace overview
-  forge                               Launch Forge visual dashboard (web UI)
+  orky                                Launch Orky visual dashboard (web UI); forge works too
   status                              Quick status
   stats [project]                     Session metrics and productivity stats
   doctor                              Health check — verify setup and diagnose issues
@@ -6213,7 +6215,7 @@ main() {
         clean)      cmd_clean "$@" ;;
         launch)     cmd_launch "$@" ;;
         dashboard)  cmd_dashboard "$@" ;;
-        forge)      cmd_forge "$@" ;;
+        orky|forge) cmd_orky "$@" ;;
         arcade)     cmd_arcade "$@" ;;
         status)     cmd_status "$@" ;;
         stats)      cmd_stats "$@" ;;

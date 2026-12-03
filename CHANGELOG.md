@@ -4,6 +4,8 @@
 
 ### Added
 
+- `cw orky` launches the dashboard under its new name, Orky: a global `orky` first, then an
+  older global `forge`, then `npx orky-cw` (npm refused `orky`). `cw forge` does the same.
 - `install.sh --no-shell` installs CW without adding the shell integration to `.zshrc` or
   `.bashrc`, for installers that run `~/.cw/bin/cw` by path. An unknown option now stops the
   installer before it copies anything.

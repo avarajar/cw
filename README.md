@@ -254,7 +254,7 @@ cw open my-app          # open the project's agent in the project, no worktree
 cw launch work          # open the account's agent, no project
 cw spaces               # active tasks and reviews, with their harness
 cw dashboard            # workspace overview in the terminal
-cw forge                # visual dashboard (web UI)
+cw orky                 # visual dashboard (web UI)
 ```
 
 `cw launch` takes its harness from `CW_HARNESS` (`CW_HARNESS=codex cw launch work`) and passes any other arguments straight to the agent.
@@ -295,13 +295,13 @@ A real-time dashboard of Claude Code sessions, tool use and agent activity acros
 
 ## Forge — Visual Dashboard
 
-[Forge](https://github.com/avarajar/forge) is the full web dashboard for CW. Instead of `cw spaces` and `cw dashboard` in the terminal, you get a visual UI with multi-tab terminals, filters, project info and one-click actions.
+[Orky](https://github.com/avarajar/orky) (formerly Forge) is the full web dashboard for CW. Instead of `cw spaces` and `cw dashboard` in the terminal, you get a visual UI with multi-tab terminals, filters, project info and one-click actions.
 
 ```bash
-cw forge              # launch the Forge dashboard in a browser
+cw orky               # launch the Orky dashboard in a browser
 ```
 
-![Forge Task List](https://raw.githubusercontent.com/avarajar/forge/main/docs/screenshots/task-list.png)
+![Orky Task List](https://raw.githubusercontent.com/avarajar/orky/main/docs/screenshots/task-list.png)
 
 **Features:**
 - Task list with filters by account, project and type (dev/review/design/plan)
@@ -314,13 +314,13 @@ Forge launches Claude Code sessions; choosing a harness from Forge is planned.
 
 **Install:**
 ```bash
-npm i -g forge-cw               # install once, CW included
-cw forge                        # launch any time
+npm i -g orky-cw                # install once, CW included
+cw orky                         # launch any time
 ```
 
-Or without installing: `npx forge-cw`. The package carries CW and installs it into `~/.cw` if you do not have it yet.
+Or without installing: `npx orky-cw`. `cw forge` and the old `forge-cw` package keep working. The package carries CW and installs it into `~/.cw` if you do not have it yet.
 
-See the [Forge repo](https://github.com/avarajar/forge) for full docs and screenshots.
+See the [Orky repo](https://github.com/avarajar/orky) for full docs and screenshots.
 
 ## How It Works
 
@@ -548,7 +548,7 @@ No. Plain branch names work (`cw work my-app fix-auth`). For ticket URLs, see [U
 | `cw launch [account]` | Open the account's agent, without a project |
 | `cw spaces [--json]` | Active tasks and reviews |
 | `cw dashboard` | Full workspace overview |
-| `cw forge` | Launch the Forge dashboard (web UI) |
+| `cw orky` | Launch the Orky dashboard (web UI); `cw forge` works too |
 | `cw stats [project]` | Session metrics |
 | `cw doctor [--json]` | Health check and the account × harness matrix |
 | `cw harness list` | The harnesses CW knows and which are installed |
