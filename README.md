@@ -173,6 +173,8 @@ Workflow templates live in `~/.cw/templates/workflows/` and are fully customizab
 
 To give every new task the same rules without `--workflow`, write them to `~/.cw/templates/work_init.md`; it applies to all accounts, before an account's own `templates/work_init.md`.
 
+Start instructions come after those: a project's `~/.cw/sessions/<project>/START.md` or, when it has none, its account's `templates/start.md` (Orky edits both). A resumed task gets them again only when they changed since it began.
+
 #### Shared Context
 
 All worktrees in the same project share a `SHARED_CONTEXT.md` file, linked in automatically. When one task discovers something relevant to others — a schema change, an API change, a convention — the agent updates the shared context, and the other worktrees see it immediately.

@@ -4,6 +4,11 @@
 
 ### Added
 
+- Start instructions: `cw work` adds a project's `~/.cw/sessions/<project>/START.md`, or else its
+  account's `templates/start.md`, to every new task's prompt, after the `work_init.md` templates
+  (`${task}`, `${project}` and `${branch}` filled in). A resumed task gets them again only when they
+  changed since it began (`start_hash` in `session.json`), is told when they were removed, and gets
+  them in full when its conversation cannot be resumed. Orky edits these files.
 - `cw orky` launches the dashboard under its new name, Orky: a global `orky` first, then an
   older global `forge`, then `npx orky-cw` (npm refused `orky`). `cw forge` does the same.
 - `install.sh --no-shell` installs CW without adding the shell integration to `.zshrc` or

@@ -619,6 +619,8 @@ _harness_resume_fresh() {
     local notes="${CW_NOTES_FILE:-}" nl=$'\n'
     [[ -n "$notes" ]] && \
         CW_PROMPT="${CW_PROMPT:+$CW_PROMPT$nl$nl}The previous conversation for this session could not be resumed, so this one starts fresh. Read $notes first: it holds the objective, context and decisions so far."
+    [[ -n "${CW_START_TEXT:-}" ]] && \
+        CW_PROMPT="${CW_PROMPT:+$CW_PROMPT$nl$nl}Start instructions for this session:$nl$nl$CW_START_TEXT"
     HARNESS_ARGV=(); HARNESS_ENV=()
     harness_launch || { _CW_LAUNCH_REFUSED=1; return 1; }
     _warn "No earlier $CW_HARNESS conversation can be attributed to this session — starting a fresh one${notes:+ from $notes}"
@@ -650,6 +652,42 @@ _read_harness_ref() {
     local session_meta="$1"
     [[ -f "$session_meta" ]] || { printf ''; return 0; }
     _session_field "$session_meta" harness_session_id || true
+}
+
+# the start instructions Orky edits: a project's START.md replaces its account's start.md
+_start_instructions_file() {
+    local account="$1" project="$2" f
+    for f in "$CW_HOME/sessions/$project/START.md" "$(_account_root "$account")/templates/start.md"; do
+        [[ -s "$f" ]] && { printf '%s' "$f"; return 0; }
+    done
+    return 1
+}
+
+# prints the start instructions with ${task}, ${project} and ${branch} filled in
+_start_instructions_text() {
+    local file; file=$(_start_instructions_file "$1" "$2") || return 0
+    local text; text=$(cat "$file")
+    text="${text//\$\{task\}/$3}"
+    text="${text//\$\{project\}/$2}"
+    text="${text//\$\{branch\}/$4}"
+    printf '%s' "$text"
+}
+
+# a short fingerprint of the start instructions, empty when there are none
+_start_instructions_hash() {
+    local file; file=$(_start_instructions_file "$1" "$2") || { printf ''; return 0; }
+    python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()[:16])' "$file"
+}
+
+# records which start instructions a session has seen
+_session_set_start_hash() {
+    CW_META="$1" CW_HASH="$2" python3 - <<'PY'
+import json, os
+p = os.environ['CW_META']
+with open(p) as f: meta = json.load(f)
+meta['start_hash'] = os.environ['CW_HASH']
+with open(p, 'w') as f: json.dump(meta, f, indent=2)
+PY
 }
 
 # prints the account a session was created on, or the fallback when it recorded none
@@ -3009,6 +3047,17 @@ $init_ctx"
             fi
         done
 
+        # ── Start instructions (project's, else account's) ───────────────
+        local start_text start_hash
+        start_text=$(_start_instructions_text "$account" "$name" "$task" "$task")
+        start_hash=$(_start_instructions_hash "$account" "$name")
+        if [[ -n "$start_text" ]]; then
+            init_prompt="$init_prompt
+
+$start_text"
+            _dim "  Start instructions: $(_start_instructions_file "$account" "$name")"
+        fi
+
         # Exclude .tasks from git (but DON'T pre-create the task dir — worktree needs it empty)
         mkdir -p "$path/.tasks"
         local proj_git_dir
@@ -3026,7 +3075,7 @@ $init_ctx"
         CW_S_PROJECT="$name" CW_S_TASK="$task" CW_S_ACCOUNT="$account" CW_S_WORKFLOW="$workflow" \
         CW_S_WORKTREE="$wt_dir" CW_S_NOTES="$notes_file" CW_S_SOURCE="$task_source" \
         CW_S_SOURCE_URL="$task_url" CW_S_MODEL="$model" CW_S_HARNESS="$harness" \
-        CW_S_PROVIDER="$provider" CW_S_BASE="$base_branch" CW_S_META="$session_meta" python3 - <<'PYEOF'
+        CW_S_PROVIDER="$provider" CW_S_BASE="$base_branch" CW_S_META="$session_meta" CW_S_START_HASH="$start_hash" python3 - <<'PYEOF'
 import json, os
 from datetime import datetime, timezone
 e = os.environ
@@ -3043,7 +3092,8 @@ meta = {
     'status': 'active',
     'created': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
     'last_opened': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-    'opens': 1
+    'opens': 1,
+    'start_hash': e['CW_S_START_HASH']
 }
 with open(e['CW_S_META'], 'w') as f: json.dump(meta, f, indent=2)
 PYEOF
@@ -3132,11 +3182,34 @@ $acct_resume"
             _dim "  Resume context: $account"
         fi
 
+        # ── Start instructions: again only when they changed ─────────
+        local start_text start_hash seen_hash fresh_start_text
+        start_text=$(_start_instructions_text "$account" "$name" "$task" "${current_branch:-$task}")
+        fresh_start_text="$start_text"
+        start_hash=$(_start_instructions_hash "$account" "$name")
+        seen_hash=$(_session_field "$session_meta" start_hash) || seen_hash=""
+        if [[ "$start_hash" != "$seen_hash" ]]; then
+            if [[ -n "$start_text" ]]; then
+                resume_msg="$resume_msg
+
+The start instructions for this project changed since this session began. These replace the earlier ones:
+
+$start_text"
+                fresh_start_text=""
+            else
+                resume_msg="$resume_msg
+
+The start instructions this session began with were removed. Ignore them from now on."
+            fi
+            _session_set_start_hash "$session_meta" "$start_hash"
+            _dim "  Start instructions changed"
+        fi
+
         local session_name="$account/$name/$task"
 
         # Try to resume named session; fall back to --continue, then start fresh
         CW_HARNESS_DIR="$acct_dir" CW_SESSION_NAME="$session_name" CW_MODEL="$model" CW_PROVIDER="$provider"
-        CW_TEAM_ENV="$team_env" CW_PROMPT="$resume_msg"
+        CW_TEAM_ENV="$team_env" CW_PROMPT="$resume_msg" CW_START_TEXT="$fresh_start_text"
         CW_SESSION_REF="$(_read_harness_ref "$session_meta")"
         CW_NOTES_FILE="$notes_file" CW_CONTINUE_LAST_SAFE=""
         # only the task's own worktree, already used by this session, holds nothing but ours
