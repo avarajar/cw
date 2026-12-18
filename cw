@@ -1966,7 +1966,21 @@ cmd_launch() {
     local label="$CW_HARNESS"; [[ "$label" == "claude" ]] && label="Claude"
     _log "Launching $label (${C}$account${NC})..."
     _ensure_statusline "$dir"
-    local model; model="$(_resolve_model "$account" "$CW_HARNESS" launch "" "")"
+    # claude takes every argument verbatim; the other drivers ignore them, so --model becomes their override
+    local override=""
+    if [[ "$CW_HARNESS" != "claude" ]]; then
+        local -a rest=()
+        while [[ $# -gt 0 ]]; do
+            case "$1" in
+                --model)   [[ -n "${2:-}" ]] || { _err "--model requires a value."; return 1; }
+                           override="$2"; shift 2 ;;
+                --model=*) override="${1#--model=}"; shift ;;
+                *)         rest+=("$1"); shift ;;
+            esac
+        done
+        set -- ${rest[@]+"${rest[@]}"}
+    fi
+    local model; model="$(_resolve_model "$account" "$CW_HARNESS" launch "$override" "")"
     [[ -n "$model" ]] || _use_platform_default_model "$dir"
     local provider; provider="$(_resolve_provider "$account" "$CW_HARNESS")"
     CW_ACCOUNT="$account" CW_HARNESS_DIR="$dir" CW_TASK_TYPE="launch" CW_MODEL="$model" CW_PROVIDER="$provider"

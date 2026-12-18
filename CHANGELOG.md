@@ -4,6 +4,8 @@
 
 ### Added
 
+- `cw launch <account> --model <id>` picks the model on Codex, Pi and OpenCode too, over the
+  account's own (Claude already took it, since it gets every argument). Orky's general sessions use it.
 - Start instructions: `cw work` adds a project's `~/.cw/sessions/<project>/START.md`, or else its
   account's `templates/start.md`, to every new task's prompt, after the `work_init.md` templates
   (`${task}`, `${project}` and `${branch}` filled in). A resumed task gets them again only when they

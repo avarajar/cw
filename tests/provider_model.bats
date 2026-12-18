@@ -247,3 +247,33 @@ PY
     [[ "$output" == *"local — local (no login needed)"* ]]
     [[ "$output" != *"local — "*"not authenticated"* ]]
 }
+
+@test "cw launch --model overrides the account's model for codex, passed once" {
+    mkdir -p "$CW_HOME/accounts/acct/codex"
+    bash -c "source '$CW_BIN'; _account_meta_set acct codex model glm-5.1"
+    CW_HARNESS=codex run "$CW_BIN" launch acct --model gpt-astra
+    [ "$status" -eq 0 ]
+    [ "$(call_argv 1 | grep -cx -- '--model')" -eq 1 ]
+    [ "$(call_argv 1 | grep -x -A1 -- '--model' | sed -n 2p)" = "gpt-astra" ]
+}
+
+@test "cw launch --model=<id> works for pi too" {
+    CW_HARNESS=pi run "$CW_BIN" launch acct --model=sonnet-x
+    [ "$status" -eq 0 ]
+    [ "$(call_argv 1 | grep -x -A1 -- '--model' | sed -n 2p)" = "sonnet-x" ]
+}
+
+@test "cw launch --model with no value fails for codex instead of an unbound-variable error" {
+    CW_HARNESS=codex run "$CW_BIN" launch acct --model
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"--model requires a value"* ]]
+    [[ "$output" != *"unbound variable"* ]]
+}
+
+@test "cw launch still hands claude --model verbatim" {
+    run "$CW_BIN" launch acct --model opus
+    [ "$status" -eq 0 ]
+    [ "$(call_argv 1 | sed -n 1p)" = "--model" ]
+    [ "$(call_argv 1 | sed -n 2p)" = "opus" ]
+    [ "$(call_argv 1 | grep -cx -- '--model')" -eq 1 ]
+}

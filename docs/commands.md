@@ -396,13 +396,15 @@ Show detailed project information.
 
 ### `cw launch <account> [args]`
 
-Quick-launch a harness with a specific account, passing `[args]` straight through. Useful for
-poking at an account interactively.
+Quick-launch a harness with a specific account. Claude gets `[args]` straight through; the other
+drivers take only `--model <id>` (or `--model=<id>`) from them, which overrides the account's model.
+Useful for poking at an account interactively.
 
 ```bash
 cw launch work
 cw launch personal
 CW_HARNESS=codex cw launch work    # launch a different harness (no --harness flag here)
+CW_HARNESS=codex cw launch work --model gpt-6.2-astra
 ```
 
 `cw launch` does not take `--harness` — it only reads the `CW_HARNESS` environment variable
